@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Master Aziendale — La Mia Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2335;
+    --border: rgba(255,255,255,0.07);
+    --blue: #4f8ef7;
+    --blue-soft: rgba(79,142,247,0.12);
+    --green: #34d399;
+    --green-soft: rgba(52,211,153,0.12);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251,191,36,0.12);
+    --rose: #f87171;
+    --rose-soft: rgba(248,113,113,0.12);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167,139,250,0.12);
+    --text: #e8eaf0;
+    --text-muted: #6b7280;
+    --text-dim: #9ca3af;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(ellipse at 60% 40%, rgba(79,142,247,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(167,139,250,0.06) 0%, transparent 50%),
+                var(--bg);
+  }
+  .login-box {
+    background:var(--surface); border:1px solid var(--border); border-radius:20px;
+    padding:40px; width:380px; text-align:center;
+  }
+  .login-logo {
+    width:56px; height:56px; border-radius:16px; margin:0 auto 20px;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+    display:flex; align-items:center; justify-content:center; font-size:26px;
+  }
+  .login-title { font-family:'DM Serif Display',serif; font-size:26px; margin-bottom:6px; }
+  .login-sub { font-size:13px; color:var(--text-muted); margin-bottom:28px; line-height:1.5; }
+  .login-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted); text-align:left; margin-bottom:6px; display:block; }
+  .login-input {
+    width:100%; padding:12px 16px; border-radius:10px; font-size:14px;
+    background:var(--surface2); border:1px solid var(--border); color:var(--text);
+    font-family:'DM Sans',sans-serif; outline:none; transition:border-color .2s; margin-bottom:16px;
+  }
+  .login-input:focus { border-color:var(--blue); }
+  .login-btn {
+    width:100%; padding:13px; border-radius:10px; font-size:14px; font-weight:600;
+    background:linear-gradient(135deg,var(--blue),var(--purple)); color:white;
+    border:none; cursor:pointer; font-family:'DM Sans',sans-serif; transition:opacity .2s;
+  }
+  .login-btn:hover { opacity:.9; }
+  .login-btn:disabled { opacity:.5; cursor:not-allowed; }
+  .login-error { color:var(--rose); font-size:12px; margin-top:10px; display:none; }
+  .login-loading { color:var(--text-muted); font-size:12px; margin-top:10px; display:none; }
+
+  /* ── TOPNAV ── */
+  .topnav {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 24px; height:54px; background:var(--surface);
+    border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100;
+  }
+  .nav-brand { display:flex; align-items:center; gap:10px; }
+  .nav-logo { width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,var(--blue),var(--purple)); display:flex; align-items:center; justify-content:center; font-size:15px; }
+  .nav-title { font-family:'DM Serif Display',serif; font-size:16px; }
+  .nav-tabs { display:flex; gap:2px; }
+  .nav-tab { padding:6px 15px; border-radius:6px; font-size:13px; cursor:pointer; color:var(--text-muted); border:none; background:none; font-family:'DM Sans',sans-serif; font-weight:500; transition:all .2s; }
+  .nav-tab:hover { color:var(--text); background:rgba(255,255,255,0.05); }
+  .nav-tab.active { color:var(--blue); background:var(--blue-soft); }
+  .nav-right { display:flex; align-items:center; gap:10px; }
+  .nav-user { font-size:12px; color:var(--text-muted); }
+  .nav-user span { color:var(--text); font-weight:600; }
+  .logout-btn { font-size:12px; padding:5px 12px; border-radius:6px; background:var(--surface2); color:var(--text-muted); border:1px solid var(--border); cursor:pointer; font-family:'DM Sans',sans-serif; }
+
+  /* ── APP ── */
+  #app-screen { display:none; }
+  .page { display:none; padding:22px 24px; }
+  .page.active { display:block; animation:fadeIn .3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── CARDS ── */
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; }
+  .card-title { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted); margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; }
+  .card-badge { font-size:10px; padding:2px 8px; border-radius:10px; background:var(--surface2); color:var(--text-dim); font-weight:500; text-transform:none; letter-spacing:0; }
+
+  /* ── KPI ── */
+  .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+  .kpi-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px; position:relative; overflow:hidden; }
+  .kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+  .kpi-card.blue::before { background:linear-gradient(90deg,var(--blue),transparent); }
+  .kpi-card.green::before { background:linear-gradient(90deg,var(--green),transparent); }
+  .kpi-card.amber::before { background:linear-gradient(90deg,var(--amber),transparent); }
+  .kpi-card.purple::before { background:linear-gradient(90deg,var(--purple),transparent); }
+  .kpi-label { font-size:11px; color:var(--text-muted); font-weight:500; text-transform:uppercase; letter-spacing:.06em; margin-bottom:7px; }
+  .kpi-value { font-family:'DM Serif Display',serif; font-size:34px; line-height:1; margin-bottom:5px; }
+  .kpi-card.blue .kpi-value { color:var(--blue); }
+  .kpi-card.green .kpi-value { color:var(--green); }
+  .kpi-card.amber .kpi-value { color:var(--amber); }
+  .kpi-card.purple .kpi-value { color:var(--purple); }
+  .kpi-sub { font-size:11px; color:var(--text-muted); }
+
+  /* ── GRIDS ── */
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  .grid-3 { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:16px; }
+
+  /* ── PROFILE HEADER ── */
+  .profile-header { display:flex; align-items:center; gap:16px; margin-bottom:18px; padding:16px 20px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); }
+  .profile-avatar { width:50px; height:50px; border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--purple)); display:flex; align-items:center; justify-content:center; font-family:'DM Serif Display',serif; font-size:20px; color:white; flex-shrink:0; }
+  .profile-name { font-family:'DM Serif Display',serif; font-size:20px; }
+  .profile-sub { font-size:12px; color:var(--text-muted); margin-top:2px; }
+  .level-badge { padding:4px 14px; border-radius:20px; font-size:12px; font-weight:600; margin-left:auto; }
+  .level-eccellente { background:var(--purple-soft); color:var(--purple); }
+  .level-avanzato { background:var(--blue-soft); color:var(--blue); }
+  .level-sviluppo { background:var(--amber-soft); color:var(--amber); }
+  .level-base { background:var(--rose-soft); color:var(--rose); }
+
+  /* ── SECTION BARS ── */
+  .section-bars { display:flex; flex-direction:column; gap:14px; }
+  .section-bar-header { display:flex; justify-content:space-between; margin-bottom:5px; }
+  .section-bar-name { font-size:12px; font-weight:500; color:var(--text-dim); }
+  .section-bar-score { font-size:13px; font-weight:700; }
+  .section-bar-track { height:10px; background:var(--surface2); border-radius:5px; overflow:hidden; }
+  .section-bar-fill { height:100%; border-radius:5px; transition:width 1.2s cubic-bezier(.4,0,.2,1); }
+
+  /* ── TENTATIVI TIMELINE ── */
+  .attempts-list { display:flex; flex-direction:column; gap:10px; }
+  .attempt-row { display:flex; align-items:center; gap:14px; padding:10px 14px; background:var(--surface2); border-radius:var(--radius-sm); border:1px solid var(--border); }
+  .attempt-num { width:28px; height:28px; border-radius:50%; background:var(--blue-soft); color:var(--blue); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+  .attempt-num.last { background:var(--green-soft); color:var(--green); }
+  .attempt-date { font-size:12px; color:var(--text-muted); }
+  .attempt-score-bar { flex:1; height:8px; background:var(--surface); border-radius:4px; overflow:hidden; }
+  .attempt-score-fill { height:100%; border-radius:4px; }
+  .attempt-score { font-size:13px; font-weight:700; width:32px; text-align:right; }
+  .attempt-delta { font-size:11px; font-weight:600; width:36px; text-align:right; }
+
+  /* ── REPO ── */
+  .repo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .repo-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; cursor:pointer; transition:all .2s; text-decoration:none; display:block; }
+  .repo-card:hover { border-color:var(--blue); transform:translateY(-2px); }
+  .repo-icon { font-size:26px; margin-bottom:8px; }
+  .repo-name { font-size:13px; font-weight:600; color:var(--text); margin-bottom:4px; }
+  .repo-meta { font-size:11px; color:var(--text-muted); }
+  .repo-tag { display:inline-flex; margin-top:8px; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:600; background:var(--blue-soft); color:var(--blue); }
+
+  /* ── LOADING SPINNER ── */
+  .spinner { display:inline-block; width:16px; height:16px; border:2px solid rgba(255,255,255,0.1); border-top-color:var(--blue); border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { text-align:center; padding:48px 20px; color:var(--text-muted); }
+  .empty-state .emoji { font-size:36px; margin-bottom:12px; }
+  .empty-state p { font-size:14px; }
+
+  /* ── RADAR SVG ── */
+  .radar-wrap { display:flex; align-items:center; justify-content:center; padding:8px 0; }
+
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LOGIN ═══════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">🎯</div>
+    <div class="login-title">Master Aziendale</div>
+    <div class="login-sub">Inserisci il tuo nome e cognome per accedere alla tua dashboard personale</div>
+    <label class="login-label">Nome e Cognome</label>
+    <input class="login-input" id="login-name" type="text" placeholder="Es: Mario Rossi" autocomplete="name"/>
+    <button class="login-btn" id="login-btn" onclick="doLogin()">Accedi alla Dashboard</button>
+    <div class="login-error" id="login-error">⚠️ Nome non trovato. Controlla di aver compilato almeno un quiz.</div>
+    <div class="login-loading" id="login-loading"><span class="spinner"></span> &nbsp;Caricamento dati...</div>
+  </div>
+</div>
+
+<!-- ═══════════════ APP ═══════════════ -->
+<div id="app-screen">
+
+  <nav class="topnav">
+    <div class="nav-brand">
+      <div class="nav-logo">🎯</div>
+      <div class="nav-title">Master Aziendale</div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('home',this)">La Mia Dashboard</button>
+      <button class="nav-tab" onclick="showPage('tentativi',this)">I Miei Tentativi</button>
+      <button class="nav-tab" onclick="showPage('materiale',this)">Materiale</button>
+    </div>
+    <div class="nav-right">
+      <div class="nav-user">Ciao, <span id="nav-name">—</span></div>
+      <button class="logout-btn" onclick="doLogout()">← Esci</button>
+    </div>
+  </nav>
+
+  <!-- PAGE: HOME -->
+  <div class="page active" id="page-home">
+
+    <div class="profile-header">
+      <div class="profile-avatar" id="ph-avatar">—</div>
+      <div>
+        <div class="profile-name" id="ph-name">—</div>
+        <div class="profile-sub" id="ph-sub">—</div>
+      </div>
+      <span class="level-badge" id="ph-level">—</span>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-card blue">
+        <div class="kpi-label">Punteggio Attuale</div>
+        <div class="kpi-value" id="kpi-score">—</div>
+        <div class="kpi-sub">Su 100 punti</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Miglioramento</div>
+        <div class="kpi-value" id="kpi-delta">—</div>
+        <div class="kpi-sub">Dal 1° tentativo</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Tentativi</div>
+        <div class="kpi-value" id="kpi-attempts">—</div>
+        <div class="kpi-sub">Quiz completati</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">Punto di Forza</div>
+        <div class="kpi-value" id="kpi-strength" style="font-size:15px;padding-top:8px;">—</div>
+        <div class="kpi-sub">Sezione migliore</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- SEZIONI -->
+      <div class="card">
+        <div class="card-title">Punteggi per Sezione <span class="card-badge" id="last-attempt-label">Ultimo tentativo</span></div>
+        <div class="section-bars" id="section-bars">
+          <div class="empty-state"><div class="emoji">📊</div><p>Caricamento...</p></div>
+        </div>
+      </div>
+
+      <!-- RADAR -->
+      <div class="card">
+        <div class="card-title">Profilo Intelligenza Emotiva</div>
+        <div class="radar-wrap">
+          <svg id="radar-svg" width="200" height="180" viewBox="0 0 200 180">
+            <defs>
+              <radialGradient id="rg2" cx="50%" cy="50%">
+                <stop offset="0%" stop-color="#4f8ef7" stop-opacity=".35"/>
+                <stop offset="100%" stop-color="#4f8ef7" stop-opacity=".05"/>
+              </radialGradient>
+            </defs>
+            <!-- Grid -->
+            <polygon points="100,10 190,90 100,170 10,90" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <polygon points="100,32 168,90 100,148 32,90" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <polygon points="100,55 145,90 100,125 55,90" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <line x1="100" y1="10" x2="100" y2="170" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <line x1="10" y1="90" x2="190" y2="90" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <!-- Data -->
+            <polygon id="radar-poly" points="100,10 190,90 100,170 10,90" fill="url(#rg2)" stroke="#4f8ef7" stroke-width="2"/>
+            <!-- Labels -->
+            <text x="100" y="7" text-anchor="middle" fill="#9ca3af" font-size="9" font-family="DM Sans">Cons. Sé</text>
+            <text x="196" y="93" text-anchor="start" fill="#9ca3af" font-size="9" font-family="DM Sans">Gest. Sé</text>
+            <text x="100" y="178" text-anchor="middle" fill="#9ca3af" font-size="9" font-family="DM Sans">Cons. Soc.</text>
+            <text x="4" y="93" text-anchor="end" fill="#9ca3af" font-size="9" font-family="DM Sans">Gest. Rel.</text>
+            <circle id="rd1" cx="100" cy="10" r="4" fill="#4f8ef7"/>
+            <circle id="rd2" cx="190" cy="90" r="4" fill="#4f8ef7"/>
+            <circle id="rd3" cx="100" cy="170" r="4" fill="#4f8ef7"/>
+            <circle id="rd4" cx="10" cy="90" r="4" fill="#4f8ef7"/>
+          </svg>
+        </div>
+        <!-- Score legend -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;" id="radar-legend"></div>
+      </div>
+    </div>
+
+    <!-- TREND LINE -->
+    <div class="card">
+      <div class="card-title">Evoluzione Punteggio — Tutti i Tentativi</div>
+      <svg id="trend-svg" width="100%" height="130" viewBox="0 0 500 130" preserveAspectRatio="none">
+        <text x="250" y="70" text-anchor="middle" fill="#6b7280" font-size="13" font-family="DM Sans">Caricamento...</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- PAGE: TENTATIVI -->
+  <div class="page" id="page-tentativi">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">Storico Completo — Tutti i Tuoi Tentativi</div>
+      <div class="attempts-list" id="attempts-list">
+        <div class="empty-state"><div class="emoji">📋</div><p>Nessun tentativo trovato</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Dettaglio per Sezione — Tutti i Tentativi</div>
+      <div id="attempts-detail"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: MATERIALE -->
+  <div class="page" id="page-materiale">
+    <div class="card-title" style="margin-bottom:16px;font-size:13px;color:var(--text)">
+      📚 Materiale Formativo
+      <span style="font-size:11px;color:var(--text-muted);font-weight:400;margin-left:8px;">Risorse del Master</span>
+    </div>
+    <div class="repo-grid" id="repo-grid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+</div><!-- /app-screen -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONFIGURAZIONE — modifica questi valori
+// ═══════════════════════════════════════════════════════
+const SHEET_ID   = "12uN92zKD2wNCzPsuah6quohMSBWpP8kRpgkCsJi7l5o";
+const SHEET_NAME = "Dati_Elaborati";
+
+// Materiale formativo — aggiungi i tuoi link Google Drive
+const MATERIALE = [
+  { icon:"📄", nome:"Lezione 1 — Intelligenza Emotiva",    modulo:"Modulo 1", meta:"PDF · Dispensa",    link:"#" },
+  { icon:"📄", nome:"Lezione 2 — Leadership",              modulo:"Modulo 2", meta:"PDF · Dispensa",    link:"#" },
+  { icon:"📊", nome:"Slide — Comunicazione Efficace",      modulo:"Modulo 3", meta:"PPTX · 32 slide",   link:"#" },
+  { icon:"🎥", nome:"Video — Problem Solving",             modulo:"Modulo 4", meta:"Video · 42 min",    link:"#" },
+  { icon:"📄", nome:"Esercizi — Gestione dello Stress",    modulo:"Modulo 5", meta:"PDF · Esercizi",    link:"#" },
+  { icon:"📋", nome:"Scheda Autovalutazione",              modulo:"Tutti",    meta:"DOCX · Template",   link:"#" },
+];
+
+// Nomi sezioni
+const SEZIONI = [
+  "Consapevolezza di Sé",
+  "Gestione di Sé",
+  "Consapevolezza Sociale",
+  "Gestione delle Relazioni"
+];
+const SEZIONI_SHORT = ["Cons. Sé","Gest. Sé","Cons. Soc.","Gest. Rel."];
+const SEZIONI_COL   = [37,38,39,40]; // indici 0-based nel CSV elaborato
+const NORM_COL      = 42;            // Punteggio_Normalizzato
+const NAME_COL      = 2;             // Nome_Cognome
+const TS_COL        = 0;             // Timestamp
+const TENT_COL      = 3;             // Tentativo
+const LIV_COL       = 47;            // Livello_Globale
+
+// ═══════════════════════════════════════════════════════
+//  FETCH DATI DAL GOOGLE SHEET
+// ═══════════════════════════════════════════════════════
+async function fetchSheetData() {
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Errore nel caricamento dati");
+  const text = await res.text();
+  return parseCSV(text);
+}
+
+function parseCSV(text) {
+  const rows = [];
+  const lines = text.split("\n");
+  for (let i = 1; i < lines.length; i++) { // salta intestazione
+    const line = lines[i].trim();
+    if (!line) continue;
+    const cols = [];
+    let inQ = false, cur = "";
+    for (let c = 0; c < line.length; c++) {
+      const ch = line[c];
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === ',' && !inQ) { cols.push(cur.trim()); cur = ""; }
+      else { cur += ch; }
+    }
+    cols.push(cur.trim());
+    rows.push(cols);
+  }
+  return rows;
+}
+
+// ═══════════════════════════════════════════════════════
+//  LOGIN
+// ═══════════════════════════════════════════════════════
+let currentUser = null;
+let allRows = [];
+
+async function doLogin() {
+  const nameRaw = document.getElementById("login-name").value.trim();
+  if (!nameRaw) return;
+
+  const btn = document.getElementById("login-btn");
+  const err = document.getElementById("login-error");
+  const load = document.getElementById("login-loading");
+
+  btn.disabled = true;
+  err.style.display = "none";
+  load.style.display = "block";
+
+  try {
+    allRows = await fetchSheetData();
+
+    // Match case-insensitive + trim
+    const nameNorm = nameRaw.toLowerCase().trim();
+    const userRows = allRows.filter(r => {
+      const n = (r[NAME_COL] || "").toLowerCase().trim();
+      return n === nameNorm || n.includes(nameNorm) || nameNorm.includes(n);
+    });
+
+    if (userRows.length === 0) {
+      err.style.display = "block";
+      load.style.display = "none";
+      btn.disabled = false;
+      return;
+    }
+
+    // Usa il nome esatto dal foglio
+    currentUser = { name: userRows[0][NAME_COL], rows: userRows };
+    load.style.display = "none";
+    renderApp();
+
+  } catch(e) {
+    err.textContent = "⚠️ Errore di connessione. Verifica che il foglio sia condiviso pubblicamente.";
+    err.style.display = "block";
+    load.style.display = "none";
+    btn.disabled = false;
+  }
+}
+
+document.getElementById("login-name").addEventListener("keydown", e => {
+  if (e.key === "Enter") doLogin();
+});
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById("app-screen").style.display = "none";
+  document.getElementById("login-screen").style.display = "flex";
+  document.getElementById("login-name").value = "";
+  document.getElementById("login-btn").disabled = false;
+}
+
+// ═══════════════════════════════════════════════════════
+//  RENDER APP
+// ═══════════════════════════════════════════════════════
+function renderApp() {
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("app-screen").style.display = "block";
+
+  const rows   = currentUser.rows;
+  const name   = currentUser.name;
+  const last   = rows[rows.length - 1];
+  const first  = rows[0];
+
+  const lastScore  = parseFloat(last[NORM_COL]) || 0;
+  const firstScore = parseFloat(first[NORM_COL]) || 0;
+  const delta      = Math.round(lastScore - firstScore);
+  const nTentativi = rows.length;
+  const livello    = last[LIV_COL] || "—";
+
+  // Sezioni ultimo tentativo
+  const sez = SEZIONI_COL.map(c => parseFloat(last[c]) || 0);
+  const maxSez = Math.max(...sez);
+  const strengthIdx = sez.indexOf(maxSez);
+
+  // Initials
+  const parts = name.split(" ");
+  const initials = parts.map(p => p[0]||"").join("").toUpperCase().slice(0,2);
+
+  // ── NAV & PROFILE ──
+  document.getElementById("nav-name").textContent = name.split(" ")[0];
+  document.getElementById("ph-avatar").textContent = initials;
+  document.getElementById("ph-name").textContent = name;
+  document.getElementById("ph-sub").textContent =
+    `${nTentativi} tentativ${nTentativi===1?"o":"i"} completat${nTentativi===1?"o":"i"} · Ultimo: ${formatDate(last[TS_COL])}`;
+
+  const lvlEl = document.getElementById("ph-level");
+  lvlEl.textContent = livello;
+  lvlEl.className = "level-badge " + levelClass(livello);
+
+  // ── KPI ──
+  document.getElementById("kpi-score").textContent = Math.round(lastScore);
+  document.getElementById("kpi-delta").textContent = (delta >= 0 ? "+" : "") + delta;
+  document.getElementById("kpi-attempts").textContent = nTentativi;
+  document.getElementById("kpi-strength").textContent = SEZIONI_SHORT[strengthIdx];
+  document.getElementById("last-attempt-label").textContent =
+    last[TENT_COL] || "Ultimo tentativo";
+
+  // ── SECTION BARS ──
+  const sezColors = ["var(--green)","var(--blue)","var(--purple)","var(--amber)"];
+  const sezHtml = SEZIONI.map((s,i) => {
+    const pct = Math.round((sez[i] / 32) * 100);
+    const col = sez[i] >= 25 ? "var(--green)" : sez[i] >= 17 ? "var(--blue)" : "var(--rose)";
+    return `
+      <div>
+        <div class="section-bar-header">
+          <span class="section-bar-name">${s}</span>
+          <span class="section-bar-score" style="color:${col}">${sez[i]}/32</span>
+        </div>
+        <div class="section-bar-track">
+          <div class="section-bar-fill" style="width:${pct}%;background:${col}"></div>
+        </div>
+      </div>`;
+  }).join("");
+  document.getElementById("section-bars").innerHTML = sezHtml;
+
+  // ── RADAR ──
+  renderRadar(sez);
+
+  // ── TREND LINE ──
+  renderTrend(rows);
+
+  // ── TENTATIVI PAGE ──
+  renderTentativi(rows);
+
+  // ── MATERIALE ──
+  renderMateriale();
+
+  // Reset tabs
+  showPage("home", document.querySelector(".nav-tab"));
+}
+
+// ═══════════════════════════════════════════════════════
+//  RADAR
+// ═══════════════════════════════════════════════════════
+function renderRadar(sez) {
+  // sez = [s1,s2,s3,s4] ciascuno 8-32
+  // Mappa su 0-1 rispetto al max (32)
+  const cx=100, cy=90, r=80;
+  const norm = sez.map(v => (v - 8) / 24); // 0..1
+
+  // Angoli: top=0°, right=90°, bottom=180°, left=270°
+  const pts = [
+    [cx, cy - r * norm[0]],       // top    = Cons. Sé
+    [cx + r * norm[1], cy],       // right  = Gest. Sé
+    [cx, cy + r * norm[2]],       // bottom = Cons. Soc.
+    [cx - r * norm[3], cy],       // left   = Gest. Rel.
+  ];
+
+  const poly = pts.map(p => p[0]+","+p[1]).join(" ");
+  document.getElementById("radar-poly").setAttribute("points", poly);
+  ["rd1","rd2","rd3","rd4"].forEach((id,i) => {
+    document.getElementById(id).setAttribute("cx", pts[i][0]);
+    document.getElementById(id).setAttribute("cy", pts[i][1]);
+  });
+
+  // Legend
+  const colors = ["var(--green)","var(--blue)","var(--purple)","var(--amber)"];
+  document.getElementById("radar-legend").innerHTML = SEZIONI_SHORT.map((s,i) =>
+    `<div style="display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text-dim)">
+      <div style="width:8px;height:8px;border-radius:50%;background:${colors[i]};flex-shrink:0"></div>
+      ${s}: <strong style="color:var(--text)">${sez[i]}</strong>
+    </div>`
+  ).join("");
+}
+
+// ═══════════════════════════════════════════════════════
+//  TREND LINE
+// ═══════════════════════════════════════════════════════
+function renderTrend(rows) {
+  const scores = rows.map(r => parseFloat(r[NORM_COL]) || 0);
+  const n = scores.length;
+  if (n === 0) return;
+
+  const W=500, H=130, pad=40, top=16, bot=30;
+  const plotW = W - pad*2, plotH = H - top - bot;
+  const minS = Math.max(0, Math.min(...scores) - 10);
+  const maxS = Math.min(100, Math.max(...scores) + 10);
+
+  const xOf = i => pad + (n === 1 ? plotW/2 : (i/(n-1))*plotW);
+  const yOf = v => top + plotH - ((v - minS)/(maxS - minS))*plotH;
+
+  let pathD = scores.map((s,i) => `${i===0?"M":"L"} ${xOf(i)},${yOf(s)}`).join(" ");
+  let areaD = pathD + ` L ${xOf(n-1)},${H-bot} L ${xOf(0)},${H-bot} Z`;
+
+  // Grid lines
+  let gridLines = "";
+  [25,50,75,100].forEach(v => {
+    if (v >= minS && v <= maxS) {
+      const y = yOf(v);
+      gridLines += `<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>`;
+      gridLines += `<text x="${pad-4}" y="${y+4}" text-anchor="end" fill="#4b5563" font-size="9" font-family="DM Sans">${v}</text>`;
+    }
+  });
+
+  // Dots + labels
+  let dots = scores.map((s,i) => {
+    const x=xOf(i), y=yOf(s);
+    const isLast = i === n-1;
+    const col = isLast ? "#34d399" : "#4f8ef7";
+    const tentLabel = rows[i][TENT_COL] || `T${i+1}`;
+    return `
+      <circle cx="${x}" cy="${y}" r="${isLast?6:4}" fill="${col}" stroke="#0f1117" stroke-width="2"/>
+      <text x="${x}" y="${y-10}" text-anchor="middle" fill="${col}" font-size="11" font-family="DM Sans" font-weight="700">${Math.round(s)}</text>
+      <text x="${x}" y="${H-bot+14}" text-anchor="middle" fill="#4b5563" font-size="9" font-family="DM Sans">${tentLabel}</text>`;
+  }).join("");
+
+  document.getElementById("trend-svg").innerHTML = `
+    <defs>
+      <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#4f8ef7" stop-opacity=".25"/>
+        <stop offset="100%" stop-color="#4f8ef7" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${gridLines}
+    <path d="${areaD}" fill="url(#tg)"/>
+    <path d="${pathD}" fill="none" stroke="#4f8ef7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${dots}`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  TENTATIVI PAGE
+// ═══════════════════════════════════════════════════════
+function renderTentativi(rows) {
+  const scores = rows.map(r => parseFloat(r[NORM_COL]) || 0);
+  const maxScore = Math.max(...scores);
+
+  // Lista tentativi
+  const listHtml = rows.map((r,i) => {
+    const score = Math.round(parseFloat(r[NORM_COL]) || 0);
+    const isLast = i === rows.length - 1;
+    const delta = i === 0 ? "—" : (score - Math.round(parseFloat(rows[i-1][NORM_COL])||0));
+    const deltaStr = i===0 ? "" : `<span style="color:${delta>=0?'var(--green)':'var(--rose)'}">${delta>=0?"+":""}${delta}</span>`;
+    const pct = Math.round((score/100)*100);
+    const col = score >= 70 ? "var(--green)" : score >= 50 ? "var(--blue)" : "var(--rose)";
+    return `
+      <div class="attempt-row">
+        <div class="attempt-num ${isLast?"last"}">${i+1}</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:500;color:var(--text)">${r[TENT_COL]||"Tentativo "+(i+1)}</div>
+          <div class="attempt-date">${formatDate(r[TS_COL])}</div>
+        </div>
+        <div class="attempt-score-bar">
+          <div class="attempt-score-fill" style="width:${pct}%;background:${col}"></div>
+        </div>
+        <div class="attempt-score" style="color:${col}">${score}</div>
+        <div class="attempt-delta">${deltaStr}</div>
+      </div>`;
+  }).join("");
+  document.getElementById("attempts-list").innerHTML = listHtml || `<div class="empty-state"><div class="emoji">📋</div><p>Nessun tentativo trovato</p></div>`;
+
+  // Dettaglio sezioni per tentativo
+  const detailHtml = `
+    <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+      <thead>
+        <tr>
+          <th style="text-align:left;padding:8px 10px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted)">Tentativo</th>
+          ${SEZIONI.map(s=>`<th style="text-align:center;padding:8px 10px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted)">${s}</th>`).join("")}
+          <th style="text-align:center;padding:8px 10px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted)">Totale</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map((r,i) => {
+          const sez = SEZIONI_COL.map(c => parseFloat(r[c])||0);
+          const tot = Math.round(parseFloat(r[NORM_COL])||0);
+          return `<tr style="border-top:1px solid var(--border)">
+            <td style="padding:8px 10px;color:var(--text-dim)">${r[TENT_COL]||"T"+(i+1)}</td>
+            ${sez.map(v => {
+              const col = v>=25?"var(--green)":v>=17?"var(--blue)":"var(--rose)";
+              return `<td style="text-align:center;padding:8px 10px;font-weight:600;color:${col}">${v}</td>`;
+            }).join("")}
+            <td style="text-align:center;padding:8px 10px;font-weight:700;color:var(--text)">${tot}</td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table></div>`;
+  document.getElementById("attempts-detail").innerHTML = detailHtml;
+}
+
+// ═══════════════════════════════════════════════════════
+//  MATERIALE
+// ═══════════════════════════════════════════════════════
+function renderMateriale() {
+  document.getElementById("repo-grid").innerHTML = MATERIALE.map(m =>
+    `<a class="repo-card" href="${m.link}" target="_blank">
+      <div class="repo-icon">${m.icon}</div>
+      <div class="repo-name">${m.nome}</div>
+      <div class="repo-meta">${m.meta}</div>
+      <div><span class="repo-tag">${m.modulo}</span></div>
+    </a>`
+  ).join("");
+}
+
+// ═══════════════════════════════════════════════════════
+//  UTILITIES
+// ═══════════════════════════════════════════════════════
+function showPage(name, btn) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("page-"+name).classList.add("active");
+  if (btn) btn.classList.add("active");
+}
+
+function formatDate(ts) {
+  if (!ts) return "—";
+  try {
+    const d = new Date(ts);
+    if (isNaN(d)) return ts;
+    return d.toLocaleDateString("it-IT",{day:"2-digit",month:"short",year:"numeric"});
+  } catch { return ts; }
+}
+
+function levelClass(livello) {
+  if (!livello) return "";
+  const l = livello.toLowerCase();
+  if (l.includes("eccellente")) return "level-eccellente";
+  if (l.includes("avanzato"))   return "level-avanzato";
+  if (l.includes("sviluppo"))   return "level-sviluppo";
+  return "level-base";
+}
+</script>
+</body>
+</html>
